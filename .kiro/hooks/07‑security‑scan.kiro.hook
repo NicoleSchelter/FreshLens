@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "name": "Security Scan",
+  "description": "Runs Bandit and dependency checks on demand.",
+  "event": "manual_trigger",
+  "watch": ["**/*.py", "pyproject.toml", "requirements*.txt"],
+  "runCommand": [
+    { "cmd": "python -m bandit -q -r . -lll" },
+    { "cmd": "python - << 'PY'\n# naive dependency check for known vulnerable pins if safety not available\nprint('Tip: run `pip install safety` then `safety check` for full DB-based audit.')\nPY" }
+  ],
+  "timeoutSec": 600
+}

@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "name": "Guardrail: prevent accidental test weakening",
+  "description": "Blocks commits that modify tests/ without the required commit tag and justification.",
+  "event": "manual_trigger",
+  "watch": ["tests/**/*.py"],
+  "runCommand": [
+    {
+      "cmd": "python - << 'PY'\nimport sys, subprocess, json\n# ensure commit message contains [ALLOW-TEST-CHANGE] when tests/ changed\nchanged = subprocess.check_output('git diff --cached --name-only', shell=True, text=True).splitlines()\nif any(p.startswith('tests/') for p in changed):\n    msg = subprocess.check_output('git log -1 --pretty=%B', shell=True, text=True)\n    if '[ALLOW-TEST-CHANGE]' not in msg:\n        print('ERROR: tests/ changed but commit message lacks [ALLOW-TEST-CHANGE].')\n        sys.exit(2)\nprint('OK: test change policy satisfied.')\nPY"
+    }
+  ]
+}

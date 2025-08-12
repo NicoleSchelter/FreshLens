@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "freshlens"
+version = "0.1.0"
+description = "FreshLens – Federated Food Freshness Detection (Hackathon MVP)"
+requires-python = ">=3.11"
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "B"]
+ignore = []
+fix = true
+exclude = [
+  ".venv",
+  "build",
+  "dist",
+]
+
+[tool.ruff.isort]
+known-first-party = ["freshlens"]
+combine-as-imports = true
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-q -m 'not slow' --strict-markers"
+testpaths = ["tests"]
+xfail_strict = true
+filterwarnings = [
+  "error::DeprecationWarning",
+]
+
+[tool.bandit]
+skips = []
+tests = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B301", "B303", "B304", "B305", "B306", "B307", "B313", "B314", "B315", "B316", "B317", "B318", "B319", "B320", "B321", "B322", "B323", "B324", "B325"]
+exclude_dirs = [".venv", "tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = true
+exclude = '(?x)(^build/|^dist/|^\.venv/)'
+
+[[tool.mypy.overrides]]
+module = "services.*"
+strict = true
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+ignore_missing_imports = true
+disallow_untyped_defs = false

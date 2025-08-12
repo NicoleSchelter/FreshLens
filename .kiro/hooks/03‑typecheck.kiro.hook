@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Strict type-check (services, logic)",
+  "description": "Runs mypy in strict mode for services/ and logic/ after saves.",
+  "event": "file_saved",
+  "watch": ["services/**/*.py", "logic/**/*.py", "interfaces/**/*.py"],
+  "runCommand": [
+    { "cmd": "python -m mypy --strict services logic interfaces" }
+  ],
+  "timeoutSec": 300
+}

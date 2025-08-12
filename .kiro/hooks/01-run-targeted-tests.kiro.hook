@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Run targeted tests on save",
+  "description": "Runs the most relevant/nearest pytest module when a Python file or its tests change.",
+  "event": "file_saved",
+  "watch": ["**/*.py", "tests/**/*.py"],
+  "runCommand": [
+    {
+      "cwd": ".",
+      "cmd": "python -m pytest -q --maxfail=1 --disable-warnings {closest_test_or_module}"
+    }
+  ],
+  "fallbacks": [
+    { "cmd": "python -m pytest -q --maxfail=1" }
+  ],
+  "timeoutSec": 300
+}

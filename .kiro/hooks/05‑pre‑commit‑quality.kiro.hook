@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "Pre-commit quality gate",
+  "description": "Runs ruff, black-check, mypy, fast pytest subset, and bandit.",
+  "event": "manual_trigger",
+  "watch": ["**/*.py"],
+  "runCommand": [
+    { "cmd": "python -m ruff check ." },
+    { "cmd": "python -m black --check --line-length 100 ." },
+    { "cmd": "python -m mypy --strict services logic interfaces" },
+    { "cmd": "python -m pytest -q -k 'not slow and not gpu' --maxfail=1" },
+    { "cmd": "python -m bandit -q -r . -lll" }
+  ],
+  "timeoutSec": 600
+}

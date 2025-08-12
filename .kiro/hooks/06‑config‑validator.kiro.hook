@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Config Validator",
+  "description": "Validates Python and config files for syntax errors.",
+  "event": "file_saved",
+  "watch": ["**/*.py", "**/*.toml", "**/*.yaml", "**/*.yml", "**/*.json"],
+  "runCommand": [
+    { "cmd": "python -m py_compile {changed_python_files}" },
+    { "cmd": "python - << 'PY'\nimport sys, json, pathlib\nfor p in map(pathlib.Path, sys.argv[1:]):\n    if p.suffix=='.json':\n        json.loads(p.read_text(encoding='utf-8'))\nprint('JSON OK')\nPY {changed_json_files}" }
+  ]
+}

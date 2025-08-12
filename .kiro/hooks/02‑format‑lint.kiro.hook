@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "name": "Auto format & lint",
+  "description": "Formats with Black and lints with Ruff on every save.",
+  "event": "file_saved",
+  "watch": ["**/*.py"],
+  "runCommand": [
+    { "cmd": "python -m black --line-length 100 {changed_files}" },
+    { "cmd": "python -m ruff check --fix {changed_files}" }
+  ],
+  "timeoutSec": 300
+}
