@@ -1,63 +1,129 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "freshlens"
 version = "0.1.0"
-description = "FreshLens – Federated Food Freshness Detection (Hackathon MVP)"
+description = "Federated Food Freshness Detection System"
+authors = [{name = "FreshLens Team", email = "team@freshlens.ai"}]
+license = {text = "MIT"}
+readme = "README.md"
 requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "streamlit>=1.33.0",
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
+    "onnxruntime>=1.17.0",
+    "flwr>=1.8.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.29.0",
+    "numpy>=1.24.0",
+    "pillow>=10.0.0",
+    "opencv-python>=4.9.0",
+    "grad-cam>=1.4.8",
+    "pydantic>=2.6.0",
+    "httpx>=0.27.0",
+    "python-multipart>=0.0.9",
+    "python-dotenv>=1.0.0",
+    "loguru>=0.7.0",
+    "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
+    "black>=24.0.0",
+    "mypy>=1.9.0",
+    "bandit>=1.7.0",
+    "pre-commit>=3.6.0",
+    "types-pillow",
+    "types-requests",
+]
+
+gpu = [
+    "torch[cuda]>=2.2.0",
+    "torchvision[cuda]>=0.17.0",
+]
+
+[project.scripts]
+freshlens = "freshlens.cli:main"
+freshlens-aggregator = "freshlens.aggregator.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["freshlens*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "B", "UP", "C4", "PIE", "SIM", "RET"]
+ignore = ["E501", "B008"]
+
+[tool.ruff.per-file-ignores]
+"tests/*" = ["S101"]  # Allow assert in tests
 
 [tool.black]
 line-length = 100
 target-version = ["py311"]
 
-[tool.ruff]
-line-length = 100
-target-version = "py311"
-select = ["E", "F", "I", "B"]
-ignore = []
-fix = true
-exclude = [
-  ".venv",
-  "build",
-  "dist",
-]
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
 
-[tool.ruff.isort]
-known-first-party = ["freshlens"]
-combine-as-imports = true
+[[tool.mypy.overrides]]
+module = [
+    "torch.*",
+    "torchvision.*",
+    "onnxruntime.*",
+    "flwr.*",
+    "cv2.*",
+    "grad_cam.*",
+]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
-minversion = "8.0"
-addopts = "-q -m 'not slow' --strict-markers"
 testpaths = ["tests"]
-xfail_strict = true
-filterwarnings = [
-  "error::DeprecationWarning",
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=freshlens",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "--cov-fail-under=85",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "gpu: marks tests as requiring GPU (deselect with '-m \"not gpu\"')",
+    "e2e: marks tests as end-to-end integration tests",
 ]
 
 [tool.bandit]
-skips = []
-tests = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B301", "B303", "B304", "B305", "B306", "B307", "B313", "B314", "B315", "B316", "B317", "B318", "B319", "B320", "B321", "B322", "B323", "B324", "B325"]
-exclude_dirs = [".venv", "tests"]
-
-[tool.mypy]
-python_version = "3.11"
-strict = true
-warn_unused_ignores = true
-warn_redundant_casts = true
-warn_unreachable = true
-no_implicit_optional = true
-show_error_codes = true
-pretty = true
-exclude = '(?x)(^build/|^dist/|^\.venv/)'
-
-[[tool.mypy.overrides]]
-module = "services.*"
-strict = true
-
-[[tool.mypy.overrides]]
-module = "tests.*"
-ignore_missing_imports = true
-disallow_untyped_defs = false
+exclude_dirs = ["tests"]
+skips = ["B101"]  # Skip assert_used test

@@ -1,0 +1,119 @@
+version: '3.8'
+
+services:
+  # FreshLens Client Application
+  client:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.client
+    ports:
+      - "8501:8501"
+    environment:
+      - FL_ENDPOINT=http://aggregator:8080
+      - FL_TOKEN=demo-token
+      - REGISTRY_URI=http://registry:9000/freshlens
+      - HEATMAP_ENABLED=true
+      - FL_ENABLED=true
+      - DEBUG=false
+    volumes:
+      - ./models:/app/models
+      - client_cache:/root/.freshlens
+    depends_on:
+      - aggregator
+      - registry
+    networks:
+      - freshlens
+    restart: unless-stopped
+
+  # Federated Learning Aggregator
+  aggregator:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.aggregator
+    ports:
+      - "8080:8080"
+    environment:
+      - REGISTRY_URI=http://registry:9000/freshlens
+      - FL_TOKEN=demo-token
+      - DEBUG=false
+    volumes:
+      - ./models:/app/models
+      - aggregator_data:/app/data
+    depends_on:
+      - registry
+    networks:
+      - freshlens
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Model Registry (MinIO S3-compatible storage)
+  registry:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=freshlens
+      - MINIO_ROOT_PASSWORD=freshlens123
+      - MINIO_DEFAULT_BUCKETS=freshlens
+    volumes:
+      - registry_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - freshlens
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Demo Dashboard (Optional)
+  dashboard:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.dashboard
+    ports:
+      - "8502:8501"
+    environment:
+      - FL_ENDPOINT=http://aggregator:8080
+      - REGISTRY_URI=http://registry:9000/freshlens
+    depends_on:
+      - aggregator
+    networks:
+      - freshlens
+    restart: unless-stopped
+    profiles:
+      - demo
+
+  # Mock Services for Tips and CO2 (Optional)
+  mock-services:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.mock-services
+    ports:
+      - "8083:8080"
+    networks:
+      - freshlens
+    restart: unless-stopped
+    profiles:
+      - full
+
+volumes:
+  client_cache:
+    driver: local
+  aggregator_data:
+    driver: local
+  registry_data:
+    driver: local
+
+networks:
+  freshlens:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
